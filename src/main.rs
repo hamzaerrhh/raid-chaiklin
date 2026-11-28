@@ -1,9 +1,9 @@
 mod chaikin;
-mod point;
 mod drawing;
+#[cfg(test)]
+mod test_units;
 
 use macroquad::prelude::*;
-use point::*;
 use drawing::*;
 use chaikin::*;
 
@@ -24,21 +24,16 @@ async fn main() {
             break;
         }
 
-        if is_key_pressed(KeyCode::Enter)
-            && points.len() >= 3
-            && !is_animated
-        {
+        if is_key_pressed(KeyCode::Enter) && points.len() >= 3 && !is_animated{
             is_animated = true;
             iteration = 0;
-
             current_points = points.clone();
             last_iteration_time = get_time();
         }
 
         if is_animated {
             let current_time = get_time();
-
-            if current_time - last_iteration_time >= 1.0 {
+            if current_time - last_iteration_time >= 0.8 {
                 if iteration < 7 {
                     current_points = chaikin_iteration(&current_points);
                     iteration += 1;
@@ -46,13 +41,7 @@ async fn main() {
                     current_points = points.clone();
                     iteration = 0;
                 }
-
                 last_iteration_time = current_time;
-                println!(
-                    "Iteration: {}, Number of points: {}",
-                    iteration,
-                    current_points.len()
-                );
             }
         }
 
@@ -64,13 +53,11 @@ async fn main() {
         }
 
         draw_circle_point(&points);
-
         if is_animated {
             draw_line_points(&current_points);
         } else {
             draw_line_points(&points);
         }
-
         next_frame().await;
     }
 }

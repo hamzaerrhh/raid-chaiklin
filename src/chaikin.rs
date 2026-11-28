@@ -1,13 +1,11 @@
-use crate::point::Point;
+use super::drawing::Point;
 
-pub fn chaikin_iteration(points: &Vec<Point>) -> Vec<Point> {
+pub fn chaikin_iteration(points: &[Point]) -> Vec<Point> {
     if points.len() < 2 {
-        return points.clone();
+        return points.to_vec();
     }
 
-    let mut new_points: Vec<Point> = Vec::new();
-
-    new_points.push(points[0].clone());
+    let mut new_points = Vec::with_capacity(2 * (points.len() - 1));
 
     for pair in points.windows(2) {
         let p1 = &pair[0];
@@ -27,7 +25,9 @@ pub fn chaikin_iteration(points: &Vec<Point>) -> Vec<Point> {
         new_points.push(r);
     }
 
-    new_points.push(points[points.len() - 1].clone());
+    new_points[0] = points[0].clone();
+    let last_index = new_points.len() - 1;
+    new_points[last_index] = points[points.len() - 1].clone();
 
     new_points
 }
